@@ -1,0 +1,1842 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matching Battle</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+
+    .game-wrapper {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #2d1b4e 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      position: relative;
+    }
+
+    .stars {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 3s infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    .page {
+      display: none;
+      height: 100%;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .page.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Main Menu Styles */
+    .main-menu {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      height: 100%;
+    }
+
+    .menu-title {
+      font-size: 50px;
+      font-weight: bold;
+      color: #ffffff;
+      text-align: center;
+      margin-bottom: 48px;
+      text-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+    }
+
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      max-width: 400px;
+	  margin-bottom: 100px;
+    }
+
+    .menu-button {
+      background: linear-gradient(135deg, #8a2be2 0%, #4b0082 100%);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 15px;
+      padding: 15px 32px;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-button:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(138, 43, 226, 0.5);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .menu-button:active {
+      transform: translateY(-2px);
+    }
+
+    .menu-button-icon {
+      font-size: 32px;
+      margin-right: 12px;
+    }
+
+    .credit {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    /* Setup Page Styles */
+    .setup-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      height: 100%;
+    }
+
+    .setup-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .setup-title {
+      font-size: 36px;
+      font-weight: bold;
+      color: #ffffff;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-label {
+      display: block;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      transition: all 0.3s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #8a2be2;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .form-input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 16px 24px;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8a2be2 0%, #4b0082 100%);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(138, 43, 226, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Import Page Styles */
+    .import-container {
+      max-width: 600px;
+    }
+
+    .form-textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 12px 16px;
+      font-size: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-family: 'Courier New', monospace;
+      resize: vertical;
+    }
+
+    .form-textarea:focus {
+      outline: none;
+      border-color: #8a2be2;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .form-textarea::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .help-text {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    /* Game Page Styles */
+    .game-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+      height: 100%;
+    }
+
+    .game-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .game-title {
+      font-size: 25px;
+      font-weight: bold;
+      color: #ffffff;
+      margin-bottom: 8px;
+      text-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+    }
+
+    .arenas-container {
+      flex: 1;
+      display: flex;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    .arena {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .arena-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .player-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ffd700;
+      margin-bottom: 8px;
+    }
+
+    .arena-stats {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .stat-icon {
+      font-size: 18px;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      color: #ffd700;
+      font-weight: bold;
+    }
+
+    .arena-board {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .space-object {
+      position: absolute;
+      cursor: grab;
+      /* DITAMBAH: Transisi Box-shadow untuk feedback drag */
+      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .space-object.dragging {
+      cursor: grabbing;
+      z-index: 1000;
+      filter: brightness(1.3) drop-shadow(0 0 20px rgba(138, 43, 226, 0.8));
+      /* DITAMBAH: Box shadow untuk visualisasi objek yang ditarik */
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.7); 
+    }
+
+    .alien {
+      width: 15px;
+      height: 15px;
+      background: radial-gradient(circle, rgba(138, 43, 226, 0.4) 0%, rgba(138, 43, 226, 0.1) 70%, transparent 100%);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: alienFloat 4s ease-in-out infinite;
+    }
+
+    .alien:hover {
+      transform: scale(1.15);
+      filter: brightness(1.2) drop-shadow(0 0 15px rgba(138, 43, 226, 0.6));
+    }
+
+    @keyframes alienFloat {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      25% { transform: translateY(-10px) rotate(2deg); }
+      50% { transform: translateY(0px) rotate(-3deg); }
+      75% { transform: translateY(10px) rotate(2deg); }
+    }
+
+    .planet {
+      width: 115px;
+      height: 115px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 215, 0, 0.3) 0%, rgba(255, 215, 0, 0.1) 50%, transparent 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: planetRotate 8s linear infinite;
+      box-shadow: 0 0 50px rgba(255, 215, 0, 0.3);
+    }
+
+    @keyframes planetRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .alien-icon {
+      font-size: 35px;
+      animation: alienPulse 2s ease-in-out infinite;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    }
+
+    @keyframes alienPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .planet-icon {
+      font-size: 65px;
+      animation: planetBounce 3s ease-in-out infinite;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+    }
+
+    @keyframes planetBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.05) rotate(5deg); }
+    }
+
+    .object-label {
+      position: absolute;
+      bottom: -35px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .merge-zone {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .merge-zone.active {
+      opacity: 1;
+      animation: mergeGlow 1s ease-in-out infinite;
+    }
+
+    @keyframes mergeGlow {
+      0%, 100% { 
+        box-shadow: 0 0 30px rgba(0, 255, 136, 0.6);
+        transform: scale(1);
+      }
+      50% { 
+        box-shadow: 0 0 50px rgba(0, 255, 136, 0.9);
+        transform: scale(1.1);
+      }
+    }
+
+    .black-hole {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, transparent 20%, rgba(0, 0, 0, 0.9) 40%, rgba(138, 43, 226, 0.4) 70%, transparent 100%);
+      pointer-events: none;
+      z-index: 999;
+      animation: blackHoleSpin 2s linear infinite, blackHolePulse 1s ease-in-out infinite;
+      opacity: 0;
+      transform: scale(0);
+    }
+
+    .black-hole.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes blackHoleSpin {
+      from { transform: rotate(0deg) scale(1); }
+      to { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes blackHolePulse {
+      0%, 100% { box-shadow: 0 0 40px rgba(138, 43, 226, 0.8), inset 0 0 40px rgba(0, 0, 0, 0.9); }
+      50% { box-shadow: 0 0 60px rgba(138, 43, 226, 1), inset 0 0 60px rgba(0, 0, 0, 1); }
+    }
+
+    @keyframes suckIntoBlackHole {
+      0% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(0.7) rotate(180deg);
+        opacity: 0.7;
+      }
+      100% {
+        transform: scale(0) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      10% { transform: translateX(-10px) rotate(-10deg); }
+      20% { transform: translateX(10px) rotate(10deg); }
+      30% { transform: translateX(-10px) rotate(-10deg); }
+      40% { transform: translateX(10px) rotate(10deg); }
+      50% { transform: translateX(-5px) rotate(-5deg); }
+      60% { transform: translateX(5px) rotate(5deg); }
+    }
+
+    .notification {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: rgba(255, 255, 255, 0.95);
+      padding: 24px 32px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      z-index: 100;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .notification.show {
+      animation: notificationPop 0.8s ease forwards;
+    }
+
+    @keyframes notificationPop {
+      0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.1);
+        opacity: 1;
+      }
+      70% {
+        transform: translate(-50%, -50%) scale(0.95);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .notification.hide {
+      animation: notificationHide 0.3s ease forwards;
+    }
+
+    @keyframes notificationHide {
+      to {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+      }
+    }
+
+    .notification-icon {
+      font-size: 48px;
+      margin-bottom: 8px;
+      animation: bounce 0.6s ease infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-8px); }
+    }
+
+    .notification-text {
+      font-size: 20px;
+      font-weight: bold;
+      color: #1a1f3a;
+      margin-bottom: 4px;
+    }
+
+    .notification-subtext {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .notification.success {
+      border: 3px solid #00ff88;
+    }
+
+    .notification.error {
+      border: 3px solid #ff4444;
+    }
+
+    .coin-animation {
+      position: absolute;
+      font-size: 24px;
+      pointer-events: none;
+      z-index: 15;
+      animation: coinFloat 1s ease forwards;
+    }
+
+    @keyframes coinFloat {
+      0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(0, -80px) scale(1.5) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .heart-break {
+      animation: heartBreak 0.5s ease;
+    }
+
+    @keyframes heartBreak {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.3) rotate(-10deg); }
+      50% { transform: scale(0.8) rotate(10deg); }
+      75% { transform: scale(1.2) rotate(-5deg); }
+    }
+
+    .result-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .result-overlay.show {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .result-content {
+      background: linear-gradient(135deg, #8a2be2 0%, #4b0082 100%);
+      border-radius: 24px;
+      padding: 40px;
+      text-align: center;
+      border: 3px solid #ffd700;
+      box-shadow: 0 0 40px rgba(138, 43, 226, 0.6);
+      animation: resultBounce 0.6s ease;
+      max-width: 500px;
+    }
+
+    @keyframes resultBounce {
+      0% { transform: scale(0); }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .result-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .result-title {
+      font-size: 32px;
+      color: #ffd700;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+
+    .result-text {
+      font-size: 18px;
+      color: #ffffff;
+      margin-bottom: 24px;
+    }
+
+    .winner-announcement {
+      font-size: 24px;
+      color: #ffd700;
+      font-weight: bold;
+      margin-bottom: 16px;
+      animation: winnerGlow 1.5s ease infinite;
+    }
+
+    @keyframes winnerGlow {
+      0%, 100% { text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+      50% { text-shadow: 0 0 20px rgba(255, 215, 0, 1); }
+    }
+
+    @media (max-width: 768px) {
+      .arenas-container {
+        flex-direction: column;
+      }
+
+      .menu-title {
+        font-size: 36px;
+      }
+
+      .card-text {
+        font-size: 12px;
+      }
+
+      .card-icon {
+        font-size: 24px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="game-wrapper">
+   <div class="stars" id="stars"></div><div class="page active" id="mainMenuPage">
+    <div class="main-menu">
+     <h1 class="menu-title" id="mainMenuTitle">🪐<br>MATCHING BATTLE</h1>
+     <div class="menu-buttons"><button class="menu-button" id="singleModeBtn"> <span class="menu-button-icon">👽</span> Tunggal (1 Pemain)</button> <button class="menu-button" id="vsModBtn"> <span class="menu-button-icon">🤖</span> Tanding (2 Pemain) </button> <button class="menu-button" id="importQuestionsBtn"> <span class="menu-button-icon">📝</span> Impor Soal </button>
+     </div>
+     <div class="credit" id="creditText">
+      Dibuat oleh:<br><b>Dede Ardi Hikmatulloh, S.Th.I</b><br>© 2025 - Portal PAI Dasar
+     </div>
+    </div>
+   </div><div class="page" id="singleSetupPage">
+    <div class="setup-page">
+     <div class="setup-container">
+      <h2 class="setup-title">Permainan Tunggal</h2>
+      <form id="singlePlayerForm">
+       <div class="form-group"><label for="player1Name" class="form-label">Nama Pemain</label> <input type="text" id="player1Name" class="form-input" placeholder="Masukkan nama pemain di sini..." required>
+       </div>
+       <div class="button-group"><button type="button" class="btn btn-secondary" id="backFromSingle">Kembali</button> <button type="submit" class="btn btn-primary">Mulai</button>
+       </div>
+      </form>
+     </div>
+    </div>
+   </div><div class="page" id="vsSetupPage">
+    <div class="setup-page">
+     <div class="setup-container">
+      <h2 class="setup-title">Permainan Tanding</h2>
+      <form id="vsPlayerForm">
+       <div class="form-group"><label for="vsPlayer1Name" class="form-label">Nama Pemain 1</label> <input type="text" id="vsPlayer1Name" class="form-input" placeholder="Masukkan nama pemain di sini..." required>
+       </div>
+       <div class="form-group"><label for="vsPlayer2Name" class="form-label">Nama Pemain 2</label> <input type="text" id="vsPlayer2Name" class="form-input" placeholder="Masukkan nama pemain di sini..." required>
+       </div>
+       <div class="button-group"><button type="button" class="btn btn-secondary" id="backFromVs">Kembali</button> <button type="submit" class="btn btn-primary">Mulai</button>
+       </div>
+      </form>
+     </div>
+    </div>
+   </div><div class="page" id="importPage">
+    <div class="setup-page">
+     <div class="setup-container import-container">
+      <h2 class="setup-title">Pengaturan Soal</h2>
+      <form id="importForm">
+       <div class="form-group"><label for="questionsInput" class="form-label">Format:</label> <textarea id="questionsInput" class="form-textarea" placeholder="Ketik/tempel soal di sini...
+
+Contoh:
+Warna Bendera Republik Indonesia=Merah dan Putih
+Pulau Terbesar di Indonesia=Kalimantan
+Mata Uang Republik Indonesia=Rupiah"></textarea>
+        <div class="help-text">
+         <i><b>Catatan:</b><br>Jika tidak ada soal yang dimasukkan, permainan akan menggunakan soal bawaan.</i>
+        </div>
+       </div>
+       <div class="button-group"><button type="button" class="btn btn-secondary" id="backFromImport">Kembali</button> <button type="submit" class="btn btn-primary">Simpan</button>
+       </div>
+      </form>
+     </div>
+    </div>
+   </div><div class="page" id="gamePage">
+    <div class="game-container">
+     <header class="game-header" role="banner">
+      <h1 class="game-title" id="gameTitle">🚀 Cepat, pulangkan para alien ke planet mereka masing-masing!</h1>
+     </header>
+     <main class="arenas-container" id="arenasContainer" role="main"></main>
+    </div>
+   </div><div class="notification" id="notification">
+    <div class="notification-icon" id="notificationIcon">
+     ✓
+    </div>
+    <div class="notification-text" id="notificationText">
+     Benar!
+    </div>
+    <div class="notification-subtext" id="notificationSubtext">
+     +10 Koin
+    </div>
+   </div><div class="result-overlay" id="resultOverlay">
+    <div class="result-content">
+     <div class="result-icon" id="resultIcon">
+      🎉
+     </div>
+     <h2 class="result-title" id="resultTitle">Permainan Selesai!</h2>
+     <div id="winnerAnnouncement"></div>
+     <div class="result-text" id="resultText"></div><button class="btn btn-primary" id="backToMenuBtn">Kembali ke Menu</button>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#0a0e27",
+      surface_color: "rgba(255, 255, 255, 0.1)",
+      text_color: "#ffffff",
+      primary_action_color: "#8a2be2",
+      secondary_action_color: "#ffd700",
+      game_title: "🚀 Alien Planet Quiz 🪐",
+      main_menu_title: "🚀 Alien Planet Quiz 🪐",
+      instruction_text: "Hubungkan pertanyaan dengan jawaban yang benar!",
+      success_message: "Kamu berhasil menjawab semua pertanyaan dengan benar!",
+      credit_text: "Dibuat oleh: Dede Ardi Hikmatulloh",
+      font_family: "Space Grotesk",
+      font_size: 16
+    };
+
+    const alienIcons = ['🛸'];
+    const planetIcons = ['🔴', '🟠', '🟡', '🟢', '🔵', '🟣', '🟤', '⚪', '🌑', '🌕'];
+
+    const defaultQuestions = [
+      { question: "Rukun Islam Ke-1", answer: "Syahadat", id: 1 },
+      { question: "Rukun Islam Ke-2", answer: "Shalat", id: 2 },
+      { question: "Rukun Islam Ke-3", answer: "Zakat", id: 3 },
+      { question: "Rukun Islam Ke-4", answer: "Puasa", id: 4 },
+      { question: "Rukun Islam Ke-5", answer: "Berhaji", id: 5 }
+    ];
+
+    let customQuestions = null;
+    let gameMode = 'single';
+    let players = [];
+    
+    // --- DITAMBAH: GLOBAL TIMER AND DRAG/DROP VARIABLES ---
+    const TIMER_DURATION_MS = 2.5 * 60 * 1000; // 2.5 minutes (150,000 ms)
+    let gameTimer = null;
+    let timeRemaining = TIMER_DURATION_MS;
+    let isGameOver = false;
+
+    // Variables for custom drag/drop tracking (replacing HTML5 drag)
+    let activePlayerIndex = null;
+    let currentDraggedElement = null;
+    let xOffset = 0, yOffset = 0;
+
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function getRandomItem(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function createStars() {
+      const starsContainer = document.getElementById('stars');
+      starsContainer.innerHTML = '';
+      for (let i = 0; i < 100; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.width = Math.random() * 3 + 'px';
+        star.style.height = star.style.width;
+        star.style.animationDelay = Math.random() * 3 + 's';
+        starsContainer.appendChild(star);
+      }
+    }
+
+    function navigateToPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+    }
+
+    function showNotification(isSuccess, text, subtext, playerIndex = null) {
+      const notification = document.getElementById('notification');
+      const icon = document.getElementById('notificationIcon');
+      const textEl = document.getElementById('notificationText');
+      const subtextEl = document.getElementById('notificationSubtext');
+
+      notification.className = 'notification';
+      
+      if (isSuccess) {
+        notification.classList.add('success');
+        icon.textContent = '✓';
+      } else {
+        notification.classList.add('error');
+        icon.textContent = '✗';
+      }
+
+      if (playerIndex !== null) {
+        text = players[playerIndex].name + ': ' + text;
+      }
+
+      textEl.textContent = text;
+      subtextEl.textContent = subtext;
+
+      notification.classList.add('show');
+
+      setTimeout(() => {
+        notification.classList.remove('show');
+        notification.classList.add('hide');
+        setTimeout(() => {
+          notification.classList.remove('hide');
+        }, 300);
+      }, 1500);
+    }
+
+    function createCoinAnimation(x, y) {
+      const coin = document.createElement('div');
+      coin.className = 'coin-animation';
+      coin.textContent = '🪙';
+      coin.style.left = x + 'px';
+      coin.style.top = y + 'px';
+      document.querySelector('.game-container').appendChild(coin);
+
+      setTimeout(() => {
+        coin.remove();
+      }, 1000);
+    }
+
+    function getQuestions() {
+      const questions = customQuestions || defaultQuestions;
+      return questions.map((q, index) => ({
+        ...q,
+        id: index + 1,
+        alien: getRandomItem(alienIcons),
+        planet: getRandomItem(planetIcons)
+      }));
+    }
+
+    // --- DITAMBAH: TIMER FUNCTIONS ---
+    function formatTime(ms) {
+      const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+        if (gameTimer) clearInterval(gameTimer);
+        timeRemaining = TIMER_DURATION_MS;
+        isGameOver = false;
+        
+        // Update all timer displays
+        document.querySelectorAll('.timer-display').forEach(el => {
+            el.textContent = formatTime(timeRemaining);
+        });
+
+        gameTimer = setInterval(() => {
+            if (isGameOver) {
+                clearInterval(gameTimer);
+                return;
+            }
+            
+            timeRemaining -= 1000;
+            
+            document.querySelectorAll('.timer-display').forEach(el => {
+                el.textContent = formatTime(timeRemaining);
+            });
+
+            if (timeRemaining <= 0) {
+                clearInterval(gameTimer);
+                timeRemaining = 0;
+                checkGameEnd(true); // Indicate game ended due to timeout
+            }
+        }, 1000);
+    }
+	
+	// DITAMBAH: Konstanta untuk jarak minimum antar objek (150px)
+    const MIN_DISTANCE_SQUARED = 50 * 50; 
+
+   // DITAMBAH: Fungsi untuk mendapatkan posisi acak non-overlapping (Fix #1)
+function getNonOverlappingPosition(boardWidth, boardHeight, objectSize, existingPositions) {
+    let x, y, attempts = 0;
+    let isOverlapping = true;
+
+    while (isOverlapping && attempts < 500) {
+        // Random position within bounds, dengan padding 20px dari tepi
+        x = Math.random() * (boardWidth - objectSize - 40) + 20;
+        y = Math.random() * (boardHeight - objectSize - 40) + 20;
+
+        isOverlapping = false;
+        for (const pos of existingPositions) {
+            // Check distance squared
+            const dx = x - pos.x;
+            const dy = y - pos.y;
+            const distanceSquared = dx * dx + dy * dy;
+
+            // Minimal jarak 80px antara objek
+            if (distanceSquared < 80 * 80) {
+                isOverlapping = true;
+                break;
+            }
+        }
+        attempts++;
+    }
+    
+    // Jika masih overlap setelah 500 percobaan, tetap return posisi
+    // Ini untuk mencegah infinite loop
+    if (isOverlapping) {
+        // Berikan posisi default di tengah dengan offset berdasarkan index
+        x = (boardWidth / 2) + (existingPositions.length * 10);
+        y = (boardHeight / 2) + (existingPositions.length * 10);
+    }
+    
+    return { x, y };
+}
+  
+  function initializeGame() {
+    // Tambahkan di awal fungsi initializeGame() (sekitar line 272)
+    gameWinner = null; // DITAMBAH: Reset pemenang setiap game baru
+    // DITAMBAH: Reset timer/game status
+  if (gameTimer) clearInterval(gameTimer);
+  isGameOver = false; 
+
+  const arenasContainer = document.getElementById('arenasContainer');
+  arenasContainer.innerHTML = '';
+  
+  console.log("=== MEMULAI GAME ===");
+  console.log(`Mode: ${gameMode}, Jumlah pemain: ${players.length}`);
+
+  if (gameMode === 'single') {
+    // MODE SINGLE: Gunakan logika asli dengan posisi acak
+    const questions = getQuestions();
+    const shuffledAnswers = shuffleArray(questions);
+    
+    const player = players[0];
+    player.questions = questions;
+    player.shuffledAnswers = shuffledAnswers;
+    player.matches = [];
+    player.lives = 5;
+    player.coins = 0;
+    player.draggedAlien = null;
+
+    // Buat arena single
+    const arena = document.createElement('div');
+    arena.className = 'arena';
+    arena.id = 'arena0';
+    arena.innerHTML = `
+      <div class="arena-header">
+        <div class="player-name">${player.name}</div>
+        <div class="arena-stats">
+          <div class="stat-item">
+            <span class="stat-icon heart-icon">❤️</span>
+            <span class="stat-value lives-display">${player.lives}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">🪙</span>
+            <span class="stat-value coins-display">${player.coins}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value score-display">0/${questions.length}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">⏱️</span>
+            <span class="stat-value timer-display">${formatTime(TIMER_DURATION_MS)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="arena-board"></div>
+    `;
+
+    arenasContainer.appendChild(arena);
+    const board = arena.querySelector('.arena-board');
+    
+    // Fallback dimensions
+    const tempArena = document.createElement('div');
+    tempArena.className = 'arena';
+    tempArena.style.position = 'absolute';
+    tempArena.style.visibility = 'hidden';
+    tempArena.innerHTML = `<div class="arena-board" style="width: 400px; height: 400px;"></div>`;
+    arenasContainer.appendChild(tempArena);
+    const boardRectFallback = tempArena.querySelector('.arena-board').getBoundingClientRect();
+    arenasContainer.removeChild(tempArena);
+    
+    const boardWidth = board.clientWidth || boardRectFallback.width;
+    const boardHeight = board.clientHeight || boardRectFallback.height;
+
+    // Create black hole
+    const blackHole = document.createElement('div');
+    blackHole.className = 'black-hole';
+    board.appendChild(blackHole);
+    player.blackHole = blackHole;
+
+    // Create planets at random positions (mode single)
+    shuffledAnswers.forEach((item) => {
+      const planet = document.createElement('div');
+      planet.className = 'space-object planet';
+      planet.dataset.id = item.id;
+      planet.dataset.player = 0;
+      planet.innerHTML = `
+        <div class="planet-icon">${item.planet}</div>
+        <div class="object-label">${item.answer}</div>
+      `;
+      
+      const left = Math.random() * (boardWidth - 150) + 25;
+      const top = Math.random() * (boardHeight - 150) + 25;
+      planet.style.left = left + 'px';
+      planet.style.top = top + 'px';
+      
+      board.appendChild(planet);
+    });
+
+    // Create aliens at random positions (mode single)
+    questions.forEach((item) => {
+      const alien = document.createElement('div');
+      alien.className = 'space-object alien';
+      alien.dataset.id = item.id;
+      alien.dataset.player = 0;
+      alien.draggable = false;
+      alien.innerHTML = `
+        <div class="alien-icon">${item.alien}</div>
+        <div class="object-label">${item.question}</div>
+      `;
+      
+      const left = Math.random() * (boardWidth - 150) + 25;
+      const top = Math.random() * (boardHeight - 150) + 25;
+      alien.style.left = left + 'px';
+      alien.style.top = top + 'px';
+      
+      alien.addEventListener('mousedown', (e) => handlePointerStart(e, 0));
+      alien.addEventListener('touchstart', (e) => handlePointerStart(e, 0));
+      
+      board.appendChild(alien);
+    });
+    
+    console.log(`Mode single: ${questions.length} soal dibuat untuk ${player.name}`);
+    
+  } else if (gameMode === 'vs') {
+    // MODE VERSUS: Gunakan skema grid deterministik dengan soal yang sama
+    // 1. DAPATKAN SOAL GLOBAL SEKALI SAJA
+    const masterQuestions = getQuestions();
+    const masterShuffledAnswers = shuffleArray([...masterQuestions]);
+
+    console.log(`Jumlah soal: ${masterQuestions.length}`);
+
+    // 2. BUAT ARENA UNTUK SETIAP PEMAIN
+    players.forEach((player, playerIndex) => {
+      console.log(`\nMembuat arena untuk ${player.name} (pemain ${playerIndex})`);
+      
+      // Simpan data pemain
+      player.questions = [...masterQuestions]; // Salin array
+      player.shuffledAnswers = [...masterShuffledAnswers]; // Salin array
+      player.matches = [];
+      player.lives = 5;
+      player.coins = 0;
+      player.draggedAlien = null;
+
+      // Buat arena
+      const arena = document.createElement('div');
+      arena.className = 'arena';
+      arena.id = `arena${playerIndex}`;
+      arena.innerHTML = `
+        <div class="arena-header">
+          <div class="player-name">${player.name}</div>
+          <div class="arena-stats">
+            <div class="stat-item">
+              <span class="stat-icon heart-icon">❤️</span>
+              <span class="stat-value lives-display">${player.lives}</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-icon">🪙</span>
+              <span class="stat-value coins-display">${player.coins}</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value score-display">0/${masterQuestions.length}</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-icon">⏱️</span>
+              <span class="stat-value timer-display">${formatTime(TIMER_DURATION_MS)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="arena-board"></div>
+      `;
+
+      arenasContainer.appendChild(arena);
+
+      // Ambil board setelah arena ditambahkan
+      const board = arena.querySelector('.arena-board');
+      
+      // Buat black hole
+      const blackHole = document.createElement('div');
+      blackHole.className = 'black-hole';
+      board.appendChild(blackHole);
+      player.blackHole = blackHole;
+
+      // 3. BUAT SEMUA PLANET (JAWABAN) - POSISI GRID KIRI
+      console.log(`Membuat ${player.shuffledAnswers.length} planet...`);
+      player.shuffledAnswers.forEach((item, index) => {
+        const planet = document.createElement('div');
+        planet.className = 'space-object planet';
+        planet.dataset.id = item.id;
+        planet.dataset.player = playerIndex;
+        planet.innerHTML = `
+          <div class="planet-icon">${item.planet}</div>
+          <div class="object-label">${item.answer}</div>
+        `;
+        
+        // POSISI GRID SEDERHANA - SISI KIRI
+        const col = index % 5;
+        const row = Math.floor(index / 5);
+        const x = 30 + (col * 110);
+        const y = 50 + (row * 110);
+        
+        planet.style.left = x + 'px';
+        planet.style.top = y + 'px';
+        
+        board.appendChild(planet);
+        console.log(`  Planet ${item.id} di (${x}, ${y})`);
+      });
+
+      // 4. BUAT SEMUA ALIEN (PERTANYAAN) - POSISI GRID KANAN
+      console.log(`Membuat ${player.questions.length} alien...`);
+      player.questions.forEach((item, index) => {
+        const alien = document.createElement('div');
+        alien.className = 'space-object alien';
+        alien.dataset.id = item.id;
+        alien.dataset.player = playerIndex;
+        alien.draggable = false;
+        alien.innerHTML = `
+          <div class="alien-icon">${item.alien}</div>
+          <div class="object-label">${item.question}</div>
+        `;
+        
+        // POSISI GRID SEDERHANA - SISI KANAN
+        const col = index % 5;
+        const row = Math.floor(index / 5);
+        const x = 75 + (col * 110);
+        const y = 300 + (row * 110);
+        
+        alien.style.left = x + 'px';
+        alien.style.top = y + 'px';
+        
+        // Tambah event listeners
+        alien.addEventListener('mousedown', (e) => handlePointerStart(e, playerIndex));
+        alien.addEventListener('touchstart', (e) => handlePointerStart(e, playerIndex));
+        
+        board.appendChild(alien);
+        console.log(`  Alien ${item.id} di (${x}, ${y})`);
+      });
+
+      // Verifikasi
+      setTimeout(() => {
+        const planetCount = board.querySelectorAll('.planet').length;
+        const alienCount = board.querySelectorAll('.alien').length;
+        console.log(`✅ ${player.name}: ${planetCount} planet, ${alienCount} alien dibuat`);
+      }, 100);
+    });
+  }
+
+  // Verifikasi akhir semua arena
+  setTimeout(() => {
+    console.log("\n=== VERIFIKASI FINAL ===");
+    players.forEach((player, i) => {
+      const arena = document.getElementById(`arena${i}`);
+      if (arena) {
+        const board = arena.querySelector('.arena-board');
+        const planets = board.querySelectorAll('.planet').length;
+        const aliens = board.querySelectorAll('.alien').length;
+        const expected = player.questions ? player.questions.length : 0;
+        console.log(`Arena ${i} (${player.name}): ${planets}/${expected} planet, ${aliens}/${expected} alien`);
+        
+        if (planets !== expected || aliens !== expected) {
+          console.error(`❌ MASALAH DI ARENA ${i}!`);
+          // Tandai arena yang bermasalah
+          arena.style.border = '3px solid red';
+          arena.style.backgroundColor = 'rgba(255,0,0,0.1)';
+        }
+      }
+    });
+    
+    console.log("Game dimulai!");
+  }, 200);
+
+  startTimer();
+}
+
+    // DIHAPUS: handleDragStart, handleDrag, handleDragEnd, handleTouchStart, handleTouchMove, handleTouchEnd yang lama
+    // DIGANTI DENGAN LOGIC UNIFIED BERIKUT:
+
+    function handlePointerStart(e, playerIndex) {
+      const alien = e.target.closest('.alien');
+      
+      // Stop if already matched, player is out of lives, or game is over
+      if (!alien || alien.classList.contains('matched') || players[playerIndex].lives === 0 || isGameOver) return;
+
+      e.preventDefault();
+      
+      activePlayerIndex = playerIndex;
+      currentDraggedElement = alien;
+      alien.classList.add('dragging');
+
+      const rect = alien.getBoundingClientRect();
+      
+      let clientX, clientY;
+      
+      if (e.touches && e.touches.length > 0) {
+          // Touch event
+          clientX = e.touches[0].clientX;
+          clientY = e.touches[0].clientY;
+          document.addEventListener('touchmove', handlePointerMove);
+          document.addEventListener('touchend', handlePointerEnd);
+      } else {
+          // Mouse event
+          clientX = e.clientX;
+          clientY = e.clientY;
+          document.addEventListener('mousemove', handlePointerMove);
+          document.addEventListener('mouseup', handlePointerEnd);
+      }
+      
+      // Calculate offset so drag starts from where the user clicked/touched
+      xOffset = clientX - rect.left;
+      yOffset = clientY - rect.top;
+    }
+
+    function handlePointerMove(e) {
+        const alien = currentDraggedElement;
+        if (!alien) return;
+
+        e.preventDefault();
+        
+        const playerIndex = activePlayerIndex;
+        const arena = document.getElementById(`arena${playerIndex}`);
+        const board = arena.querySelector('.arena-board');
+        const boardRect = board.getBoundingClientRect();
+        
+        let clientX, clientY;
+        
+        if (e.touches && e.touches.length > 0) {
+            // Touch event
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+        } else {
+            // Mouse event
+            clientX = e.clientX;
+            clientY = e.clientY;
+        }
+
+        // Calculate new position relative to the arena board
+        const x = clientX - boardRect.left - xOffset;
+        const y = clientY - boardRect.top - yOffset;
+        
+        const objectSize = 100; // Alien size
+        
+        // Batasi gerakan di dalam board
+        alien.style.left = Math.max(-10, Math.min(boardRect.width - objectSize + 10, x)) + 'px';
+        alien.style.top = Math.max(-10, Math.min(boardRect.height - objectSize + 10, y)) + 'px';
+    }
+
+    function handlePointerEnd(e) {
+      if (!currentDraggedElement) return;
+
+      const alien = currentDraggedElement;
+      const playerIndex = activePlayerIndex;
+      
+      // Cleanup event listeners
+      document.removeEventListener('mousemove', handlePointerMove);
+      document.removeEventListener('mouseup', handlePointerEnd);
+      document.removeEventListener('touchmove', handlePointerMove);
+      document.removeEventListener('touchend', handlePointerEnd);
+
+      alien.classList.remove('dragging');
+
+      // Check if dropped near a planet
+      const arena = document.getElementById(`arena${playerIndex}`);
+      const planets = arena.querySelectorAll('.planet:not(.matched)');
+      const alienRect = alien.getBoundingClientRect();
+      const alienCenterX = alienRect.left + alienRect.width / 2;
+      const alienCenterY = alienRect.top + alienRect.height / 2;
+
+      let targetPlanet = null;
+      let minDistance = 120; // DIUBAH: Jarak maksimum untuk match ditingkatkan (120px)
+
+      planets.forEach(planet => {
+        const planetRect = planet.getBoundingClientRect();
+        const planetCenterX = planetRect.left + planetRect.width / 2;
+        const planetCenterY = planetRect.top + planetRect.height / 2;
+        
+        const distance = Math.sqrt(
+          Math.pow(alienCenterX - planetCenterX, 2) + 
+          Math.pow(alienCenterY - planetCenterY, 2)
+        );
+
+        if (distance < minDistance) {
+          minDistance = distance;
+          targetPlanet = planet;
+        }
+      });
+
+      if (targetPlanet) {
+        checkMatch(alien, targetPlanet, playerIndex);
+      }
+
+      currentDraggedElement = null;
+      activePlayerIndex = null;
+    }
+
+
+    function checkMatch(alien, planet, playerIndex) {
+      const player = players[playerIndex];
+      const alienId = parseInt(alien.dataset.id);
+      const planetId = parseInt(planet.dataset.id);
+
+      if (alienId === planetId) {
+        // Correct match - merge into black hole!
+        mergeIntoBlackHole(alien, planet, playerIndex);
+        
+        player.matches.push({ alienId, planetId });
+        player.coins += 20;
+        updatePlayerStats(playerIndex);
+        
+        showNotification(true, 'Tepat, alien berhasil dipulangkan! 🎉', 'Kamu mendapat +20 Koin', playerIndex);
+        
+        if (player.matches.length === player.questions.length) {
+          checkGameEnd();
+        }
+      } else {
+        // Wrong match
+        player.lives--;
+        updatePlayerStats(playerIndex);
+        
+        // Shake animation
+        alien.style.animation = 'wrongShake 0.6s ease';
+        setTimeout(() => {
+          alien.style.animation = '';
+        }, 600);
+        
+        showNotification(false, 'Salah, alien gagal dipulangkan! 😞', `Sisa Nyawamu: ${player.lives}`, playerIndex);
+        
+        if (player.lives === 0) {
+          disablePlayerArena(playerIndex);
+          checkGameEnd();
+        }
+      }
+    }
+
+    function mergeIntoBlackHole(alien, planet, playerIndex) {
+      const player = players[playerIndex];
+      const blackHole = player.blackHole;
+      
+      // Position black hole between alien and planet
+      const alienRect = alien.getBoundingClientRect();
+      const planetRect = planet.getBoundingClientRect();
+      const arena = document.getElementById(`arena${playerIndex}`);
+      const board = arena.querySelector('.arena-board');
+      const boardRect = board.getBoundingClientRect();
+      
+      const centerX = (alienRect.left + planetRect.left) / 2 - boardRect.left;
+      const centerY = (alienRect.top + planetRect.top) / 2 - boardRect.top;
+      
+      blackHole.style.left = (centerX - 75) + 'px';
+      blackHole.style.top = (centerY - 75) + 'px';
+      blackHole.classList.add('active');
+      
+      // Animate alien and planet into black hole
+      alien.style.animation = 'suckIntoBlackHole 0.8s ease-out forwards';
+      planet.style.animation = 'suckIntoBlackHole 0.8s ease-out forwards';
+      
+      // Create coin animation
+      createCoinAnimation(centerX + boardRect.left, centerY + boardRect.top);
+      
+      setTimeout(() => {
+        alien.classList.add('matched');
+        planet.classList.add('matched');
+        alien.style.display = 'none';
+        planet.style.display = 'none';
+        blackHole.classList.remove('active');
+      }, 800);
+    }
+
+    function updatePlayerStats(playerIndex) {
+      const player = players[playerIndex];
+      const arena = document.getElementById(`arena${playerIndex}`);
+      
+      arena.querySelector('.lives-display').textContent = player.lives;
+      arena.querySelector('.coins-display').textContent = player.coins;
+      arena.querySelector('.score-display').textContent = `${player.matches.length}/${player.questions.length}`;
+      
+      if (player.lives < 5) {
+        const heartIcon = arena.querySelector('.heart-icon');
+        heartIcon.classList.add('heart-break');
+        setTimeout(() => {
+          heartIcon.classList.remove('heart-break');
+        }, 500);
+      }
+    }
+
+    function disablePlayerArena(playerIndex) {
+      const arena = document.getElementById(`arena${playerIndex}`);
+      arena.querySelectorAll('.alien').forEach(alien => {
+        // DIUBAH: Nonaktifkan pointer events untuk custom drag logic
+        alien.removeEventListener('mousedown', handlePointerStart);
+        alien.removeEventListener('touchstart', handlePointerStart);
+        alien.style.opacity = '0.5';
+        alien.style.cursor = 'not-allowed';
+      });
+    }
+
+   function checkGameEnd(isTimeOut = false) {
+  if (isGameOver) return;
+
+  // DITAMBAH: Cek apakah ada pemain yang sudah menyelesaikan semua soal (mode versus)
+  if (gameMode === 'vs') {
+    const completedPlayer = players.find(p => p.matches.length === p.questions.length);
+    if (completedPlayer) {
+      isGameOver = true;
+      gameWinner = completedPlayer; // Simpan pemenang
+      if (gameTimer) clearInterval(gameTimer);
+      
+      // Disable semua drag events untuk keamanan
+      players.forEach((_, index) => disablePlayerArena(index));
+
+      setTimeout(() => {
+        showResults(false, completedPlayer); // Teruskan pemenang
+      }, 800);
+      return;
+    }
+  }
+
+  // Logika lama untuk kondisi lain
+  const allCompleted = players.every(p => p.matches.length === p.questions.length || p.lives === 0 || isTimeOut);
+  
+  if (allCompleted || isTimeOut) {
+    isGameOver = true;
+    if (gameTimer) clearInterval(gameTimer);
+    
+    players.forEach((_, index) => disablePlayerArena(index));
+
+    setTimeout(() => {
+      showResults(isTimeOut); // Teruskan status timeout ke hasil
+    }, 800);
+  }
+}
+
+    function showResults(isTimeOut = false, earlyWinner = null) { // DITAMBAH: Parameter earlyWinner
+  const overlay = document.getElementById('resultOverlay');
+  const icon = document.getElementById('resultIcon');
+  const title = document.getElementById('resultTitle');
+  const winnerDiv = document.getElementById('winnerAnnouncement');
+  const text = document.getElementById('resultText');
+
+  if (gameMode === 'single') {
+    const player = players[0];
+    
+    if (isTimeOut) {
+      icon.textContent = '⏱️';
+      title.textContent = 'Waktu Habis!';
+      winnerDiv.innerHTML = '';
+      text.textContent = `${player.name} berhasil memulangkan ${player.matches.length} dari ${player.questions.length} alien! Total Perolehan Koin: ${player.coins} 🪙`;
+    } else if (player.matches.length === player.questions.length) {
+      icon.textContent = ' 🎉';
+      title.textContent = 'Selamat!';
+      winnerDiv.innerHTML = '';
+      text.textContent = `${player.name} berhasil memulangkan semua alien! Total Perolehan Koin: ${player.coins} 🪙`;
+    } else {
+      icon.textContent = '💔';
+      title.textContent = 'Permainan Berakhir!';
+      winnerDiv.innerHTML = '';
+      text.textContent = `Nyawamu Habis! Alien Dipulangkan: ${player.matches.length}/${player.questions.length}. Koin Diperoleh: ${player.coins} 🪙`;
+    }
+  } else {
+    // VS Mode
+    const scores = players.map((p, i) => ({
+      name: p.name,
+      score: p.matches.length,
+      coins: p.coins,
+      index: i
+    }));
+
+    // DITAMBAH: Jika ada pemenang karena selesai lebih dulu
+    if (earlyWinner) {
+      icon.textContent = '🏆';
+      title.textContent = 'Selamat!';
+      winnerDiv.innerHTML = `<div class="winner-announcement">🎉 ${earlyWinner.name}, kamu menang! 🎉<br>(Kamu berhasil memulangkan para alien lebih dulu!)</div>`;
+      text.innerHTML = scores.map(s => `${s.name} berhasil memulangkan ${s.score} dari ${players[0].questions.length} alien yang tersesat, dan mendapatkan ${s.coins} koin.`).join('<br>');
+    } else {
+      // Logika lama untuk skor tertinggi
+      scores.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return b.coins - a.coins;
+      });
+      
+      if (isTimeOut) {
+        title.textContent = 'Waktu Habis!';
+      } else {
+        title.textContent = 'Permainan Selesai!';
+      }
+
+      if (scores[0].score === scores[1].score && scores[0].coins === scores[1].coins) {
+        icon.textContent = '🤝';
+        winnerDiv.innerHTML = '<div class="winner-announcement">Kedua pemain sama kuat! 🌟</div>';
+        text.innerHTML = scores.map(s => `${s.name} berhasil memulangkan ${s.score} dari ${players[0].questions.length} alien yang tersesat, dan mendapatkan ${s.coins} koin.`).join('<br>');
+      } else {
+        icon.textContent = '🏆';
+        winnerDiv.innerHTML = `<div class="winner-announcement">🎉 ${scores[0].name}, kamu menang! 🎉</div>`;
+        text.innerHTML = scores.map(s => `${s.name} berhasil memulangkan ${s.score} dari ${players[0].questions.length} alien yang tersesat, dan mendapatkan ${s.coins} koin.`).join('<br>');
+      }
+    }
+  }
+
+  overlay.classList.add('show');
+}
+
+    async function onConfigChange(config) {
+      const wrapper = document.querySelector('.game-wrapper');
+      const menuTitle = document.getElementById('mainMenuTitle');
+      const gameTitle = document.getElementById('gameTitle');
+      const creditText = document.getElementById('creditText');
+      const allText = document.querySelectorAll('.object-label, .player-name, .stat-value, .result-text, .result-title, .notification-text, .menu-title, .game-title');
+      
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+      
+      wrapper.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${backgroundColor}dd 50%, ${backgroundColor}aa 100%)`;
+      
+      document.querySelectorAll('.alien').forEach(alien => {
+        alien.style.background = `radial-gradient(circle, ${primaryColor}66 0%, ${primaryColor}1a 70%, transparent 100%)`;
+      });
+
+      document.querySelectorAll('.planet').forEach(planet => {
+        planet.style.background = `radial-gradient(circle at 30% 30%, ${secondaryColor}4d 0%, ${secondaryColor}1a 50%, transparent 100%)`;
+        planet.style.boxShadow = `0 0 30px ${secondaryColor}4d`;
+      });
+      
+      menuTitle.textContent = config.main_menu_title || defaultConfig.main_menu_title;
+      gameTitle.textContent = config.game_title || defaultConfig.game_title;
+      creditText.textContent = config.credit_text || defaultConfig.credit_text;
+      
+      allText.forEach(el => {
+        el.style.color = textColor;
+        el.style.fontFamily = `${fontFamily}, 'Segoe UI', sans-serif`;
+      });
+      
+      menuTitle.style.fontSize = `${fontSize * 3.5}px`;
+      gameTitle.style.fontSize = `${fontSize * 2}px`;
+      document.querySelectorAll('.player-name').forEach(el => {
+        el.style.fontSize = `${fontSize * 1.5}px`;
+      });
+      document.querySelectorAll('.object-label').forEach(el => {
+        el.style.fontSize = `${fontSize * 0.6875}px`;
+      });
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["game_title", config.game_title || defaultConfig.game_title],
+          ["main_menu_title", config.main_menu_title || defaultConfig.main_menu_title],
+          ["instruction_text", config.instruction_text || defaultConfig.instruction_text],
+          ["success_message", config.success_message || defaultConfig.success_message],
+          ["credit_text", config.credit_text || defaultConfig.credit_text]
+        ])
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      createStars();
+
+      // Menu navigation
+      document.getElementById('singleModeBtn').addEventListener('click', () => {
+        navigateToPage('singleSetupPage');
+      });
+
+      document.getElementById('vsModBtn').addEventListener('click', () => {
+        navigateToPage('vsSetupPage');
+      });
+
+      document.getElementById('importQuestionsBtn').addEventListener('click', () => {
+        navigateToPage('importPage');
+      });
+
+      // Back buttons
+      document.getElementById('backFromSingle').addEventListener('click', () => {
+        navigateToPage('mainMenuPage');
+      });
+
+      document.getElementById('backFromVs').addEventListener('click', () => {
+        navigateToPage('mainMenuPage');
+      });
+
+      document.getElementById('backFromImport').addEventListener('click', () => {
+        navigateToPage('mainMenuPage');
+      });
+
+      document.getElementById('backToMenuBtn').addEventListener('click', () => {
+        document.getElementById('resultOverlay').classList.remove('show');
+        navigateToPage('mainMenuPage');
+      });
+
+      // Single player form
+      document.getElementById('singlePlayerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const playerName = document.getElementById('player1Name').value.trim();
+        if (playerName) {
+          gameMode = 'single';
+          players = [{ name: playerName }];
+          navigateToPage('gamePage');
+          setTimeout(() => {
+            initializeGame();
+          }, 100);
+        }
+      });
+
+      // VS mode form
+      document.getElementById('vsPlayerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const player1Name = document.getElementById('vsPlayer1Name').value.trim();
+        const player2Name = document.getElementById('vsPlayer2Name').value.trim();
+        if (player1Name && player2Name) {
+          gameMode = 'vs';
+          players = [{ name: player1Name }, { name: player2Name }];
+          navigateToPage('gamePage');
+          setTimeout(() => {
+            initializeGame();
+          }, 100);
+        }
+      });
+
+      // Import form
+      document.getElementById('importForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('questionsInput').value.trim();
+        
+        if (input) {
+          const lines = input.split('\n').filter(line => line.trim());
+          const parsedQuestions = [];
+          
+          lines.forEach((line, index) => {
+            const parts = line.split('=');
+            if (parts.length === 2) {
+              parsedQuestions.push({
+                question: parts[0].trim(),
+                answer: parts[1].trim(),
+                id: index + 1
+              });
+            }
+          });
+          
+          if (parsedQuestions.length > 0) {
+            customQuestions = parsedQuestions;
+            showNotification(true, 'Berhasil!', `${parsedQuestions.length} soal sudah diimpor!`);
+            setTimeout(() => {
+              navigateToPage('mainMenuPage');
+            }, 1500);
+          } else {
+            showNotification(false, 'Gagal!', 'Format soal tidak valid!');
+          }
+        }
+      });
+
+    });
+  </script>
+  <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9abcfcbc57c94f19',t:'MTc2NTM3MjI3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
